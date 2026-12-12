@@ -4,7 +4,12 @@ WORKDIR /app
 
 COPY . .
 
-RUN pip install --no-cache-dir --upgrade pip
+# Upgrade pip with SSL bypass and timeout recovery
+RUN pip install --no-cache-dir --timeout 100 --retries 10 \
+    --trusted-host pypi.org \
+    --trusted-host files.pythonhosted.org \
+    --trusted-host pypi.python.org \
+    --upgrade pip
 
 # Bypass SSL verification issues and prevent timeouts using trusted-host parameters
 RUN pip install --no-cache-dir --timeout 100 --retries 10 \
