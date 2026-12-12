@@ -7,8 +7,12 @@ WORKDIR /app
 # Copy all files from the current directory to the container's /app directory
 COPY . .
 
-# Upgrade pip
-RUN pip install --no-cache-dir --upgrade pip
+# Upgrade pip with SSL bypass and timeout recovery
+RUN pip install --no-cache-dir --timeout 100 --retries 10 \
+    --trusted-host pypi.org \
+    --trusted-host files.pythonhosted.org \
+    --trusted-host pypi.python.org \
+    --upgrade pip
 
 # Install Python dependencies listed in requirements.txt with SSL bypass and timeout recovery
 RUN pip install --no-cache-dir --timeout 100 --retries 10 \
