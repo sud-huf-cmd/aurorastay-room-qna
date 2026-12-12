@@ -6,7 +6,7 @@ COPY . .
 
 RUN pip install --no-cache-dir --upgrade pip
 
-# Bypass SSL verification issues using --trusted-host parameters
+# Bypass SSL verification issues and prevent timeouts using trusted-host parameters
 RUN pip install --no-cache-dir --timeout 100 --retries 10 \
     --trusted-host download.pytorch.org \
     --trusted-host pypi.org \
@@ -17,11 +17,12 @@ RUN pip install --no-cache-dir --timeout 100 --retries 10 \
 RUN pip install --no-cache-dir --timeout 100 --retries 10 \
     --trusted-host pypi.org \
     --trusted-host files.pythonhosted.org \
+    --trusted-host pypi.python.org \
     -r requirements.txt
 
 ENV HF_HOME=/app/huggingface
 
-# Download the model at build time
+# Download the model at build time securely using trusted hosts
 RUN python -c "\
 from langchain_huggingface import HuggingFaceEmbeddings; \
 HuggingFaceEmbeddings( \
@@ -32,7 +33,6 @@ HuggingFaceEmbeddings( \
 
 # Force offline mode at runtime so it uses the cached model
 ENV TRANSFORMERS_OFFLINE=1
-
 ENV HF_HUB_OFFLINE=1
 ENV PIP_TRUSTED_HOST="pypi.org files.pythonhosted.org download.pytorch.org pypi.python.org"
 
