@@ -10,8 +10,12 @@ COPY . .
 # Upgrade pip
 RUN pip install --no-cache-dir --upgrade pip
 
-# Install Python dependencies listed in requirements.txt
-RUN pip install -r requirements.txt
+# Install Python dependencies listed in requirements.txt with SSL bypass and timeout recovery
+RUN pip install --no-cache-dir --timeout 100 --retries 10 \
+    --trusted-host pypi.org \
+    --trusted-host files.pythonhosted.org \
+    --trusted-host pypi.python.org \
+    -r requirements.txt
 
 # Run the Streamlit application on port 8501
 # 0.0.0.0 makes the application accessible outside the container
