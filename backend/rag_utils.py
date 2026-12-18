@@ -1,19 +1,40 @@
+
 from langchain_openai import ChatOpenAI
 import os
 
-# Retrieve the top-k relevant chunks from the vector store
 def retrieve(query: str, k: int = 2, vectorstore=None) -> list[str]:
+    """
+    Performs semantic similarity search over the FAISS vector database.
+
+    Parameters:
+        query (str): The search phrase or question entered by the hotel staff.
+        k (int): Number of closest vector matches to retrieve (defaults to 2).
+        vectorstore (FAISS): Loaded FAISS instance containing document embeddings.
+
+    Returns:
+        list[str]: Formatting of matched document chunks along with source metadata.
+    """
+    # Query the database to get top-k matches based on cosine similarity
     results = vectorstore.similarity_search(query, k=k)
 
-    # Return each chunk with its content and metadata
+    # Format each chunk to explicitly separate content and metadata for prompt safety
     return [
         f"Content:\n{r.page_content}\n\nMetadata:\n{r.metadata}"
         for r in results
     ]
 
-# Define the generation function that prompts the LLM with retrieved context
 def generate(query, retrieved_chunks, model) -> str:
+    """
+    Constructs a structured context-grounded prompt and invokes the generator LLM.
 
+    Parameters:
+        query (str): Original user question.
+        retrieved_chunks (list): Contextual text snippets retrieved from the vector index.
+        model (ChatOpenAI): Configured OpenAI-compatible LLM instance.
+
+    Returns:
+        str: Grounded response adhering strictly to the retrieval context.
+    """
     prompt = f"""
     You are an AI assistant answering guest policy queries for hotel staff at AuroraStay Hotels using
     only the information provided in the retrieved hotel policy documentation.
@@ -64,10 +85,8 @@ def generate(query, retrieved_chunks, model) -> str:
 
     Answer:
     """
-
     return model.invoke(prompt)
 
-# Define the full RAG pipeline combining retrieval and generation
 def rag(
     query: str,
     k: int = 2,
@@ -79,11 +98,25 @@ def rag(
     openai_api_key=None,
     openai_api_base=None
 ):
-    # Use explicitly passed key/base, or fallback to environment variables
+    """
+    Executes the entire RAG pipeline from retrieval to text generation.
+
+    Parameters:
+        query (str): The search query.
+        k (int): Number of context chunks to fetch.
+        model_name (str): LLM model family (defaults to 'gpt-4o-mini').
+        temperature (float): Controls generation randomness (0.0 for deterministic outputs).
+        top_p (float): Controls token diversity selection.
+        max_tokens (int): Caps output length.
+        vectorstore: The active vector storage instance.
+        openai_api_key: Optional API key override.
+        openai_api_base: Optional API base URL override.
+    """
+    # Resolve API credentials securely, using overrides or falling back to system environment variables
     api_key = openai_api_key or os.getenv('OPENAI_API_KEY')
     api_base = openai_api_base or os.getenv('OPENAI_API_BASE')
 
-    # Create the generator model
+    # Instantiate the chat client
     model = ChatOpenAI(
         model=model_name,
         temperature=temperature,
@@ -93,10 +126,10 @@ def rag(
         openai_api_base=api_base
     )
 
-    # Retrieve relevant chunks
+    # Step 1: Retrieve context chunks
     retrieved_chunks = retrieve(query=query, k=k, vectorstore=vectorstore)
 
-    # Generate answer using retrieved chunks
+    # Step 2: Generate response grounded strictly in the context
     answer = generate(
         query=query,
         retrieved_chunks=retrieved_chunks,
