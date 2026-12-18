@@ -15,7 +15,7 @@ BACKEND_URL = "http://localhost:7860"
 # ---------------------------------------------------------
 
 st.set_page_config(
-    page_title="NovaCrest - AuroraStay Guest Policies",
+    page_title="AuroraStay Guest Policies",
     page_icon="🏨",
     layout="wide"
 )
@@ -60,7 +60,7 @@ with st.sidebar:
 # Main area
 # ---------------------------------------------------------
 
-st.title("🏨 NovaCrest AuroraStay Hotel Assistant")
+st.title("🏨AuroraStay Hotel Assistant")
 st.write("Ask a question about hotel terms, property amenities, guest guidelines, or refund procedures.")
 
 
