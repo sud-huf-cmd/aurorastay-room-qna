@@ -44,7 +44,7 @@ def handle_exception(e):
 # Load the embedding model
 # ---------------------------------------------------------
 
-embeddings = HuggingFaceEmbeddings( 
+embeddings = HuggingFaceEmbeddings(
     model_name=EMBED_MODEL,
     model_kwargs={"device": "cpu"},
     encode_kwargs={"normalize_embeddings": True},
